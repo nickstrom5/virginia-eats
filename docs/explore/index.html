@@ -2,16 +2,13 @@
 <html lang="en" data-base="/virginia-eats">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qVSKeqo4+OXVc83DVbPH3F+EBfni9M/QgsFX3IOsSJU=' 'sha256-YfPxYBJDc639ac4gHFGjFpJLVatKf6JcrBZeF/tuACM='; style-src 'sha256-FISfutQyOtR5PoD0kjD5Avh/gO5h2ADWv2zFFDGjET8='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZJhGoohe+49MgxoQ54xipL049dfYZGZqxA1dn4MYp+w='; style-src 'sha256-j3YObJncijP7LhjQ5khBBzar6d4e7lkE+S59ykftm6Q='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Virginia Restaurant Search: Map, Oyster Bars &amp; More</title>
 <meta name="description" content="Look up 17,486 Virginia restaurants by name, town, county, street or dish, and map 42 hand-checked places from oyster bars to pho, with addresses and websites.">
 <link rel="canonical" href="https://nickstrom5.github.io/virginia-eats/explore/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#1f3a5f">
-<!-- Smart App Banner: once the App Store Connect record exists, replace APP_ID with the numeric Apple ID and uncomment.
-<meta name="apple-itunes-app" content="app-id=APP_ID">
--->
 <meta property="og:title" content="Virginia Restaurant Search: Map, Oyster Bars &amp; More">
 <meta property="og:description" content="Look up 17,486 Virginia restaurants by name, town, county, street or dish, and map 42 hand-checked places from oyster bars to pho, with addresses and websites.">
 <meta property="og:url" content="https://nickstrom5.github.io/virginia-eats/explore/">
@@ -86,10 +83,6 @@
   .step { display: flex; gap: 14px; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); padding: 18px; }
   .step .n { flex: 0 0 32px; height: 32px; border-radius: 50%; background: var(--orange); color: var(--on-orange); font-weight: 800; display: grid; place-items: center; }
   .step p { margin: 4px 0 0; color: var(--ink2); }
-  .shots { display: flex; gap: 14px; overflow-x: auto; margin: 0 -20px; padding: 4px 20px 14px; scroll-snap-type: x proximity; list-style: none; }
-  .shots li { flex: 0 0 auto; width: 210px; scroll-snap-align: start; }
-  .shots img { display: block; width: 210px; height: auto; border-radius: 24px; border: 1px solid var(--rule); background: var(--surface2); }
-  .shots p { font-size: 14px; color: var(--muted); margin: 8px 2px 0; }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
   .card { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); padding: 18px; }
   .card h3 { font: 400 21px/1.1 var(--head-font); letter-spacing: .01em; }
@@ -307,7 +300,7 @@
   <section class="ex-hero">
     <p class="kicker">Old Dominion Eats · on the web</p>
     <h1>Search Virginia restaurants</h1>
-    <p class="sub">Pick a list, or type a name, a town, a county, a street or a dish. Behind the search: 17,486 Virginia restaurants, cafés, bars and bakeries; 42 hand-checked places on the ham biscuit, oyster bar, classic counter, pollo and pupusa, pho and Korean barbecue, hunt country and oldest-places lists; and 8 MICHELIN and James Beard honorees. It's the data the iPhone and iPad app will ship with, and what you save stays in this browser.</p>
+    <p class="sub">Pick a list, or type a name, a town, a county, a street or a dish. Behind the search: 17,486 Virginia restaurants, cafés, bars and bakeries; 42 hand-checked places on the ham biscuit, oyster bar, classic counter, pollo and pupusa, pho and Korean barbecue, hunt country and oldest-places lists; and 8 MICHELIN and James Beard honorees. What you save stays in this browser.</p>
   </section>
   <p id="ex-loading" hidden>Loading the restaurant list…</p>
   <noscript><p>The search needs JavaScript. The guides work without it: <a href="/virginia-eats/virginia-ham-biscuits.html">biscuits &amp; country ham</a>, <a href="/virginia-eats/virginia-oyster-bars.html">oyster bars</a>, <a href="/virginia-eats/virginia-classic-counters-diners.html">classic counters &amp; diners</a>, <a href="/virginia-eats/virginia-pollo-a-la-brasa-pupusas.html">pollo a la brasa &amp; pupusas</a>, <a href="/virginia-eats/virginia-pho-banh-mi-korean-bbq.html">pho, banh mi &amp; Korean BBQ</a>, <a href="/virginia-eats/virginia-wine-hunt-country-restaurants.html">wine &amp; hunt country</a>, <a href="/virginia-eats/virginia-restaurant-inspections.html">checking an inspection</a>.</p></noscript>
@@ -344,7 +337,7 @@
   <aside id="ex-panel" class="ex-panel" hidden aria-labelledby="ex-pname"></aside>
   </main>
 <script>
-// Old Dominion Eats web app: the iPhone app's guides, search, filters, map and place details, in the browser.
+// Old Dominion Eats web app: the guides, search, filters, map and place details, in the browser.
 // Keep its guide rules in step with VirginiaEats/Models/Guide.swift and its search with VirginiaEats/Models/Search.swift.
 // Same data as the app, split by scripts/make-site.py into data/core.json (list, search and map columns), data/ids.json (each place's
 // stable id, fetched at the first tap, key, scroll or hover, so a visit that only looks doesn't download it; saved places and #p= links
@@ -706,10 +699,8 @@
     html += loaded ? inspectionSection(d) : "";
     html += section("How we know it's here", kv("Listed as", TIER[p.t])
       + (p.ch >= 2 ? kv("Locations in Virginia", p.ch.toLocaleString()) : "") + `<p class="ex-fine">${esc(howWeKnow(p))}</p>`);
-    const store_url = safeUrl(window.APP_STORE_URL);   // set in the page footer script once the App Store listing exists
-    html += store_url
-      ? `<p class="ex-app">Save it on your phone: <a href="${esc(store_url)}" rel="noopener">get the free iPhone app</a></p>`
-      : `<p class="ex-app">The iPhone app is coming soon. <a href="${BASE}/#download">Ask for early access</a></p>`;
+    // the app is Eats Ranked, which carries this guide; data-applive is set by scripts/make-site.py (APP_LIVE) once it's on the App Store
+    html += `<p class="ex-app">Also in <a href="https://eatsranked.com/#app" rel="noopener">Eats Ranked for iPhone and iPad</a>, ${$("#ex-app").dataset.applive ? "free on" : "coming soon to"} the App Store.</p>`;
     panel.innerHTML = html;
     panel.dataset.id = pid;
     panel.dataset.i = String(p.i);
@@ -1103,7 +1094,7 @@
 </script>
   <footer>
     <nav aria-label="Footer">
-      <a href="/virginia-eats/">Old Dominion Eats app</a>
+      <a href="/virginia-eats/">Old Dominion Eats home</a>
       <a href="/virginia-eats/explore/">Search Virginia restaurants</a>
       <a href="/virginia-eats/virginia-ham-biscuits.html">Biscuits &amp; country ham</a>
       <a href="/virginia-eats/virginia-oyster-bars.html">Oyster bars</a>
@@ -1114,26 +1105,15 @@
       <a href="/virginia-eats/virginia-michelin-james-beard-restaurants.html">MICHELIN &amp; James Beard</a>
       <a href="/virginia-eats/virginia-restaurant-inspections.html">Checking an inspection</a>
       <a href="/virginia-eats/cities/">Cities and towns</a>
+      <a href="https://eatsranked.com/#app" rel="noopener">Eats Ranked app</a>
       <a href="/virginia-eats/privacy.html">Privacy policy</a>
       <a href="/virginia-eats/terms.html">Terms of use</a>
       <a href="mailto:nick@eatsranked.com">Email us</a>
     </nav>
     <p>Place data: hand-checked research by Old Dominion Eats (fall 2026), from dated 2025-26 pages and the Virginia Tourism Corporation's own listings; the Fairfax Health District's permitted food establishments and inspections (Fairfax County GIS, a public resource); the MICHELIN Guide's selection and the James Beard Foundation's awards, as facts; Overture Maps Foundation places (CDLA Permissive 2.0) and addresses (open address sources under permissive licenses, docs.overturemaps.org/attribution); map outlines © OpenStreetMap contributors, Overture Maps Foundation (ODbL). Not affiliated with or endorsed by the Commonwealth of Virginia, the Virginia Department of Health or any health district, Fairfax County, Virginia ABC, the Virginia Tourism Corporation or any tourism office, any restaurant or chain, Michelin or the James Beard Foundation. MICHELIN and the MICHELIN Guide are trademarks of Michelin; James Beard Foundation and James Beard Award are trademarks of the James Beard Foundation. Places open and close, so check before you go.</p>
-    <p>© 2026 Old Dominion Eats. Part of <a href="https://eatsranked.com/" rel="noopener">Eats Ranked</a>, restaurant apps state by state.</p>
+    <p>© 2026 Old Dominion Eats. Part of <a href="https://eatsranked.com/" rel="noopener">Eats Ranked</a>, free restaurant guides state by state.</p>
     <p>Created by <a href="https://work-with-nick.com/" rel="author">Nick Soderstrom</a>.</p>
   </footer>
 </div>
-<script>
-  // Once the App Store listing exists, paste its URL here (looks like https://apps.apple.com/app/id123456789).
-  // Every button switches from "Ask for early access" to "Download on the App Store" automatically (then use Apple's badge artwork,
-  // see store_button() in scripts/make-site.py). Also fill in the apple-itunes-app meta tag in <head> on every page, and put the
-  // MobileApplication "offers" back in the landing page's JSON-LD (re-run scripts/make-site.py after editing it there).
-  var APP_STORE_URL = "";
-  if (APP_STORE_URL) {
-    document.querySelectorAll(".store-btn").forEach(function (b) { b.href = APP_STORE_URL; b.rel = "noopener"; });
-    document.querySelectorAll(".store-label").forEach(function (l) { l.textContent = "Download on the App Store"; });
-    document.querySelectorAll(".store-note").forEach(function (n) { n.textContent = "Free for iPhone and iPad."; });
-  }
-</script>
 </body>
 </html>
