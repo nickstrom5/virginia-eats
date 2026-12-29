@@ -32,6 +32,7 @@
   const fmtDate = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s ?? "")); return m ? `${MONTHS[+m[2] - 1]} ${+m[3]}, ${m[1]}` : String(s ?? ""); };
   // Virginia's health districts inspect restaurants; Fairfax's results come from its open data, the rest are search-only: linked from each place.
   const DPH_URL = "https://inspections.myhealthdepartment.com/virginia";
+  const FFX_URL = "https://www.fairfaxcounty.gov/health/food/inspection-reports";
 
   // ---------------------------------------------------------------- search (a port of VirginiaEats/Models/Search.swift)
   // pikes are street types too, and "state st" is a street, not the state
@@ -293,12 +294,19 @@
     behind.forEach((el) => { el.inert = modal; });
   }
 
-  // the Fairfax Health District's results are shown in its own words, dated; elsewhere VDH's portal is search-only, so every place links to it (a state whose data has a
-  // result shows it in the jurisdiction's own words, dated, never a grade)
-  const inspectionSection = (d) => section("Health inspections", Array.isArray(d.ins) && d.ins.length >= 2
-    ? kv("Latest inspection", `${d.ins[0]} · ${fmtDate(d.ins[1])}`)
-      + `<p class="ex-fine">The health department's own result for its latest inspection: its word, not a grade, and an older result may not reflect the place today.</p>`
-    : `<p class="ex-fine">Outside the Fairfax Health District, Virginia's health districts publish their inspection reports only on the Virginia Department of Health's portal, so this site shows no result here and computes no grade.</p><p><a href="${DPH_URL}" rel="noopener" target="_blank">Search VDH's inspection portal</a></p>`);
+  // the Fairfax Health District's results are shown in its own words, dated, never a grade; elsewhere VDH's portal is search-only, so every
+  // place links to it
+  const FAIRFAX = new Set(["Fairfax County", "City of Fairfax", "City of Falls Church"]);   // the district; Herndon, Vienna and Clifton are in the county
+  const inspectionSection = (d, p) => {
+    const ins = Array.isArray(d.ins) && d.ins.length >= 2 ? d.ins : null, ffx = FAIRFAX.has(p.county);
+    const links = (ins || ffx ? `<p><a href="${FFX_URL}" rel="noopener" target="_blank">Fairfax's inspection reports</a></p>` : "")
+      + `<p><a href="${DPH_URL}" rel="noopener" target="_blank">Search VDH's inspection portal</a></p>`;
+    if (ins) return section("Health inspections", kv("Latest inspection", `${ins[0]} · ${fmtDate(ins[1])}`)
+      + `<p class="ex-fine">The Fairfax Health District's own result for the latest routine inspection in our copy of its records${META.through ? `, which runs through ${esc(fmtDate(META.through))}` : ""}: its word, not a grade, and an older result may not reflect the place today. ${/Self Closed/.test(ins[0]) ? "Self Closed means the restaurant closed itself. " : ""}Follow-up visits aren't in these records. Fairfax: "A single inspection should not be used to evaluate a food service establishment."</p>` + links);
+    return section("Health inspections", `<p class="ex-fine">${ffx
+      ? "The Fairfax Health District publishes its inspection results, but this place isn't matched to one, so no result is shown. This site computes no grade."
+      : "Outside the Fairfax Health District, Virginia's health districts publish their inspection reports only on the Virginia Department of Health's portal, so this site shows no result here and computes no grade."}</p>` + links);
+  };
 
   function openPlace(p, push = true) {
     const panel = $("#ex-panel");
@@ -357,7 +365,7 @@
         + kv("Serves alcohol", p.lq ? "Licensed to serve on the premises" : "—")
         + `<p class="ex-fine">${lic.length ? `From the Fairfax Health District's list of permitted food establishments. Virginia ABC's licensee list isn't used, so this site shows no alcohol status: — means unknown, never "no".` : `Outside Fairfax's district, Virginia publishes no open list of its restaurants we may read, and Virginia ABC's licensee list isn't used, so this site shows no license and no alcohol status: — means unknown, never "no".`}</p>`);
     }
-    html += loaded ? inspectionSection(d) : "";
+    html += loaded ? inspectionSection(d, p) : "";
     html += section("How we know it's here", kv("Listed as", TIER[p.t])
       + (p.ch >= 2 ? kv("Locations in Virginia", p.ch.toLocaleString()) : "") + `<p class="ex-fine">${esc(howWeKnow(p))}</p>`);
     // the app is Eats Ranked, which carries this guide; data-applive is set by scripts/make-site.py (APP_LIVE) once it's on the App Store
@@ -578,7 +586,7 @@
     if (PAGE_VER && typeof d.ver !== "string") throw new Error("core.json from before versioning");
     DV = typeof d.ver === "string" ? d.ver : "";
     GENERATED = d.generated; CAL = d.calibration || {}; SOURCES = d.srcs || []; DETAIL_FILES = d.dfiles || [];
-    META = { permits: d.permits_updated };
+    META = { permits: d.permits_updated, through: d.ins_through };
     const n = d.n, towns = new Map(), C = { ...d.cols };
     for (const [k, pairs] of Object.entries(d.sparse || {})) {   // mostly-empty columns arrive as [[index, value], ...]
       const col = new Array(n).fill(null);
