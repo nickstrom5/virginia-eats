@@ -1316,6 +1316,10 @@ explore_js = open(f"{ROOT}/scripts/explore.js").read()
 JS_KEYS = sorted(set(re.findall(r'store\.set\("([a-z]+)"', explore_js)))   # the keys the web app writes, each under STORAGE_PREFIX
 assert JS_KEYS and "localStorage.setItem(PREFIX + k" in explore_js and len(re.findall(r"localStorage\.setItem", explore_js)) == 1
 assert "</script" not in explore_js.lower()
+# "How we know it's here" names the list a place's own records come from: LISTS in explore.js. A sentence copied from another state's site
+# once called food permits and inspections "an active state alcohol license", so a record without words of its own stops the build.
+_nowords = sorted({l[0] for p in REST for l in p.lic} - json.loads(re.search(r"const LISTS = (\{.*?\n  \});", explore_js, re.S).group(1)).keys())
+assert not _nowords, f"scripts/explore.js: LISTS has no words for these official records: {_nowords}"
 assert f'"{STORAGE_PREFIX}"' in explore_js, "explore.js must keep its localStorage keys under " + STORAGE_PREFIX
 body = f"""{nav}
   <main id="main">
